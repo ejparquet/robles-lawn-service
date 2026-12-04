@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core';
+import { mkdirSync, readdirSync } from 'node:fs';
+const [url = 'http://localhost:3001', label, w = '1440', full = 'full'] = process.argv.slice(2);
+const dir = './temporary screenshots'; mkdirSync(dir, { recursive: true });
+const n = readdirSync(dir).filter(f => f.startsWith('screenshot-')).length + 1;
+const browser = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
+const page = await browser.newPage();
+await page.setViewport({ width: +w, height: +w < 600 ? 844 : 900, deviceScaleFactor: 1 });
+await page.goto(url, { waitUntil: 'networkidle0' });
+await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } window.scrollTo(0, 0); });
+await page.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }); })));
+await new Promise(r => setTimeout(r, 1200));
+const out = `${dir}/screenshot-${n}${label ? '-' + label : ''}.png`;
+await page.screenshot({ path: out, fullPage: full === 'full' });
+await browser.close(); console.log(out);
