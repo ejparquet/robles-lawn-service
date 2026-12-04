@@ -1,3 +1,11 @@
+// Sticky header: turns into a solid bar once the page is scrolled
+const navBar = document.querySelector('.nav');
+if (navBar) {
+  const onScroll = () => navBar.classList.toggle('is-scrolled', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+}
+
 // Menu overlay
 const menu = document.getElementById('menu');
 const openBtn = document.getElementById('menuOpen');

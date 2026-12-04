@@ -130,9 +130,9 @@ def buttons(primary="Get a free quote", href="/contact/#quote"):
 
 def page_hero(h1, lede, img, crumbs, pos="50% 50%", short=False, actions=True):
     cr = "".join(f'<li><a href="{h}">{l}</a></li>' if h else f'<li aria-current="page">{l}</li>' for h, l in crumbs)
-    return f"""<header class="page-hero{' short' if short else ''}">
+    return nav().replace("\n  ", "\n")[2:] + f"""<header class="page-hero{' short' if short else ''}">
   <div class="bg"><img src="{img}" alt="" style="object-position:{pos}" fetchpriority="high"></div>
-{nav()}  <div class="wrap">
+  <div class="wrap">
     <ol class="crumbs">{cr}</ol>
     <h1 class="display">{h1}</h1>
     {f'<p class="lede">{lede}</p>' if lede else ''}
