@@ -634,6 +634,23 @@ def sync_home():
     print("synced index.html menu, footer and service links")
 
 
+def relativize_all():
+    """Rewrite root-relative links (/x) as relative ones (../x) so the site works
+    under any base path, e.g. GitHub Pages at /robles-lawn-service/."""
+    for dirpath, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in ("node_modules", "temporary screenshots", ".git", "tools")]
+        for name in files:
+            if not name.endswith(".html"):
+                continue
+            path = os.path.join(dirpath, name)
+            depth = os.path.relpath(dirpath, ROOT).count(os.sep) + (0 if dirpath == ROOT else 1)
+            prefix = "../" * depth or "./"
+            s = open(path).read()
+            s2 = re.sub(r'((?:href|src|data-thumb)=")/(?!/)', lambda m: m.group(1) + prefix, s)
+            if s2 != s:
+                open(path, "w").write(s2)
+
+
 if __name__ == "__main__":
     for slug, data in PAGES.items():
         service_page(slug, data)
@@ -642,3 +659,4 @@ if __name__ == "__main__":
     legal_page("privacy.txt", "privacy-policy", "Privacy Policy", "Privacy policy")
     legal_page("terms.txt", "terms", "Terms and Conditions", "Terms and conditions")
     sync_home()
+    relativize_all()
